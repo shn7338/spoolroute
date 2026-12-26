@@ -62,6 +62,22 @@ Use numbers with up to one decimal place. The solver rounds each adjusted plate 
 - [Unknown empty spool weight](https://spoolroute.pages.dev/empty-spool-weight) — test whether a range changes the decision.
 - [Grams to meters](https://spoolroute.pages.dev/filament-grams-to-meters) — supply diameter and material density.
 - [Prints per spool](https://spoolroute.pages.dev/prints-per-spool) — check how many identical plates fit and the gap to one more.
+- [Refill vs spool cost](https://spoolroute.pages.dev/filament-refill-vs-spool) — compare checkout totals after shipping, extra reels and whole-plate limits.
 - [Using leftover filament](https://spoolroute.pages.dev/leftover-filament) — plan short jobs around larger ones.
+
+### Compare two offers offline
+
+Use a single currency, one shipment per offer and the net grams of material per pack. All examples are illustrative. The module returns costs in integer cents, and a positive `savingsCents` means refills cost less. With no feasible purchase for one side, savings are null. The refill price ceiling assumes shipping and hardware costs stay fixed. Run `node refill-test.mjs` to verify.
+
+```js
+import {compare} from './refill.mjs';
+const result = compare({
+  grams: 92, qty: 21, margin: 5, reserve: 3,
+  refill: {net: 1000, unit: 15, hardware: 8, shipping: 5},
+  spooled: {net: 1000, unit: 19, shipping: 5}
+});
+console.log(result.refill.packs, result.savingsCents, result.refillCeilingCents);
+// 3 400 1633
+```
 
 For a reproducible error report, open an issue with synthetic measurements, expected output and actual output. Issues are public. Please leave out personal or customer data.
