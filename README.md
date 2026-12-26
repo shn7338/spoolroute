@@ -1,0 +1,67 @@
+# SpoolRoute
+
+[Open the filament planner](https://spoolroute.pages.dev/) · [Calculator catalog](https://spoolroute.pages.dev/tools.json) · [How assignment works](https://spoolroute.pages.dev/how-it-works)
+
+**Which partial roll should I load for each print?** Weigh your spools, enter your slicer's whole-plate totals and get a loading list. The browser tool prints a work order and exports CSV. This repo contains the same assignment engine, a small command-line runner and independent tests.
+
+## Try it offline
+
+Use Node.js 18 or newer. There are no dependencies, installs, network calls or printer connections.
+
+```sh
+git clone https://github.com/shn7338/spoolroute.git
+cd spoolroute
+node run.mjs
+node test.mjs
+```
+
+The [worked example](example.json) uses a 5% allowance per plate and reserves 3 g on each roll. Names are for people. Array positions identify spools and plates.
+
+| Roll | Loaded − empty | Usable | Plate assignment | Free after reserve |
+|---|---:|---:|---|---:|
+| Ember | 328 − 210 g | 115 g | Bin, 99.8 g | 15.2 g |
+| Lagoon | 292 − 205 g | 84 g | Lid, 73.5 g | 10.5 g |
+| Cobalt | 241 − 190 g | 48 g | Two clip sets, 44.2 g | 3.8 g |
+
+Four plates fit. The planned total is 217.5 g. Change the bin from 95 g to 156 g and it needs 163.8 g after the allowance. No roll can hold the bin. One additional roll with 166.8 g net would cover it with the same reserve.
+
+## Inputs for people and agents
+
+Save a copy of `example.json`, replace the example values and pass its path to `node run.mjs your-batch.json`. Or import `plan` in your own local script.
+
+```js
+import { plan } from './plan.mjs';
+
+const result = plan({
+  spools: [{gross: 80, tare: 0}, {gross: 70, tare: 0}],
+  jobs: [{grams: 110, qty: 1}],
+  margin: 0, reserve: 0
+});
+console.log(result.placed, result.unplaced, result.extraRoll);
+// 0 [0] 110
+```
+
+| Field | Meaning |
+|---|---|
+| `spools` | 1–8 interchangeable rolls. Loaded weight `gross` and empty weight `tare` in grams, 0–50000. For known net grams use a tare of zero. |
+| `jobs` | Slicer `grams` per whole plate, 0.1–50000, including supports and purge. Optional integer `qty` defaults to 1. Maximum 12 plates in total. |
+| `margin` | Additional percent per plate, 0–100. Default 5. |
+| `reserve` | Grams kept back per roll, 0–1000. Default 3. |
+
+Use numbers with up to one decimal place. The solver rounds each adjusted plate up to 0.1 g. `plates` expands quantities in input order and `job` points back to the original job. `assigned` and `unplaced` contain zero-based **expanded plate indices**. `free` excludes held-back grams. `extraRoll` is the net material needed on one more roll for all unplaced plates, keeping the current assignment fixed. It is zero when all fit.
+
+## Scope and limits
+
+- The solver maximizes completed plates, then assigned adjusted grams. It cannot guarantee a successful print or prioritize deadlines.
+- Do a separate run for each material, color or diameter that cannot substitute for another. It never splits a plate across spools or assumes automatic switching.
+- Slicer accuracy and empty spool weights matter. The suggested allowances are examples. Check your measurements.
+- The site has no submission API. Keep job data local. No model, credentials or cloud upload are needed.
+
+## Related tasks
+
+- [Unknown empty spool weight](https://spoolroute.pages.dev/empty-spool-weight) — test whether a range changes the decision.
+- [Grams to meters](https://spoolroute.pages.dev/filament-grams-to-meters) — supply diameter and material density.
+- [Prints per spool](https://spoolroute.pages.dev/prints-per-spool) — check how many identical plates fit and the gap to one more.
+- [Using leftover filament](https://spoolroute.pages.dev/leftover-filament) — plan short jobs around larger ones.
+
+For a reproducible error report, open an issue with synthetic measurements, expected output and actual output. Issues are public. Please leave out personal or customer data.
