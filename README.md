@@ -75,6 +75,27 @@ Use numbers with up to one decimal place. The solver rounds each adjusted plate 
 - [Refill vs spool cost](https://spoolroute.pages.dev/filament-refill-vs-spool) — compare checkout totals after shipping, extra reels and whole-plate limits.
 - [Using leftover filament](https://spoolroute.pages.dev/leftover-filament) — plan short jobs around larger ones.
 
+### Read a saved plate's weight from G-code
+
+The [local G-code reader](https://spoolroute.pages.dev/#gcode) previews up to 12 plain-text files. Try the two sample files, then replace the queue to see where each plate fits. Each file gets one plate. The reader keeps the spool weights already in the planner. It never sends files to a printer or server.
+
+For a local agent, run `node grams-test.mjs` or use the module directly. Give it only summary lines when available. The following example uses synthetic comments.
+
+```js
+import { parseGrams } from './grams.mjs';
+import { plan } from './plan.mjs';
+
+const plate = parseGrams('; filament used [g] = 0.00, 41.12\n; total filament used [g] = 41.12');
+// Check that this is a single compatible material before assigning it.
+if (plate.grams !== null) {
+  const batch = plan({spools: [{gross: 246.3, tare: 200}], jobs: [{grams: plate.grams}]});
+  console.log(plate.reported, plate.grams, batch.required, batch.placed);
+  // 41.12 41.2 43.3 1
+}
+```
+
+The optional `readGrams(blob)` checks the first and last 256 KiB only. Both functions return the reported weight, the queue grams rounded up to a tenth and the per-tool list when present. More than one positive tool returns `grams: null`. A total on its own cannot tell you the material count. Missing or conflicting summaries raise an error. The module reads explicit gram comments and ignores motion commands, binary G-code and 3MF archives. Verify stale or edited summaries with the original slicer. [See the worked example](https://spoolroute.pages.dev/slicer-estimate#file-grams).
+
 ### Compare two offers offline
 
 Use a single currency, one shipment per offer and the net grams of material per pack. All examples are illustrative. The module returns costs in integer cents, and a positive `savingsCents` means refills cost less. With no feasible purchase for one side, savings are null. The refill price ceiling assumes shipping and hardware costs stay fixed. Run `node refill-test.mjs` to verify.
