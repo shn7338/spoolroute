@@ -1,0 +1,13 @@
+{
+  "spools": [
+    {"name":"Ember", "gross":328, "tare":210},
+    {"name":"Lagoon", "gross":292, "tare":205},
+    {"name":"Cobalt", "gross":241, "tare":190}
+  ],
+  "jobs": [
+    {"name":"Bin", "grams":95, "qty":1},
+    {"name":"Lid", "grams":70, "qty":1},
+    {"name":"Clip set", "grams":21, "qty":2}
+  ],
+  "margin":5, "reserve":3
+}

@@ -2,6 +2,7 @@ import {plan,lengthFor} from './plan.mjs';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 const example=JSON.parse(readFileSync(new URL('./example.json',import.meta.url)));
+assert.deepEqual(example, JSON.parse(readFileSync(new URL('./skills/filament-planner/scripts/example.json',import.meta.url))));
 assert.equal(plan(example).required,217.5);
 assert.equal(plan(example).placed,4);
 const run=(caps,weights)=>plan({spools:caps.map(gross=>({gross,tare:0})),jobs:weights.map(grams=>({grams})),reserve:0,margin:0});

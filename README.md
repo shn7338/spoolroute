@@ -4,7 +4,17 @@
 
 **Which partial roll should I load for each print?** Weigh your spools, enter your slicer's whole-plate totals and get a loading list. The browser tool prints a work order and exports CSV. This repo contains the same assignment engine, a small command-line runner and independent tests.
 
-## Try it offline
+## Use it with an agent
+
+[Read the skill](skills/filament-planner/SKILL.md) · [Download the standalone skill](https://github.com/shn7338/spoolroute/releases/download/v1.0.0/filament-planner.zip)
+
+Unpack the `filament-planner` folder and keep its `scripts` directory alongside `SKILL.md`. From that folder, run `node scripts/run.mjs` to check the example. The skill includes only the planner. For price comparisons, use the separate module in this repository.
+
+> I have interchangeable rolls weighing 328 g and 292 g. The empty reels weigh 210 g and 205 g respectively. Can I print a 95 g bin and a 70 g lid without swapping rolls? Use a 5% buffer and leave 3 g on each spool.
+
+Both fit. Put the bin on the 328 g roll and the lid on the 292 g roll. With the listed allowances, the usable remainders are 15.2 g and 10.5 g.
+
+## Try the repository offline
 
 Use Node.js 18 or newer. There are no dependencies, installs, network calls or printer connections.
 
