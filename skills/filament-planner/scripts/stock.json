@@ -1,0 +1,5 @@
+{
+  "spools": [{"gross": 260, "tare": 210}, {"gross": 237, "tare": 205}],
+  "margin": 5,
+  "reserve": 3
+}

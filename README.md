@@ -6,13 +6,25 @@
 
 ## Use it with an agent
 
-[Read the skill](skills/filament-planner/SKILL.md) · [Download the standalone skill](https://github.com/shn7338/spoolroute/releases/download/v1.0.0/filament-planner.zip)
+[Read the skill](skills/filament-planner/SKILL.md) · [Download version 1.1.0](https://spoolroute.pages.dev/filament-planner-1.1.0.zip) · [Discovery index](https://spoolroute.pages.dev/.well-known/agent-skills/index.json)
 
-Unpack the `filament-planner` folder and keep its `scripts` directory alongside `SKILL.md`. From that folder, run `node scripts/run.mjs` to check the example. The skill includes only the planner. For price comparisons, use the separate module in this repository.
+Unpack the ZIP into a `filament-planner` folder. Keep `scripts` alongside `SKILL.md`. Run `node scripts/run.mjs` there to check the manual example. The skill includes the planner and the local G-code reader. For price comparisons, use the separate module in this repository.
 
 > I have interchangeable rolls weighing 328 g and 292 g. The empty reels weigh 210 g and 205 g respectively. Can I print a 95 g bin and a 70 g lid without swapping rolls? Use a 5% buffer and leave 3 g on each spool.
 
 Both fit. Put the bin on the 328 g roll and the lid on the 292 g roll. With the listed allowances, the usable remainders are 15.2 g and 10.5 g.
+
+### From slices to a printable work order
+
+From the unpacked folder, run this example. The two included files contain only synthetic slicer comments. No commands go to a printer.
+
+```sh
+node scripts/run.mjs --single-material scripts/stock.json scripts/tray.gcode scripts/divider.gcode
+```
+
+The queue needs 68.5 g. The rolls have 3.7 and 3.8 g free after the reserve. Save the output as UTF-8 JSON. In [Open or export a batch](https://spoolroute.pages.dev/#batch), choose Open JSON and review the totals. The browser reads only the input batch, recalculates the assignment and lets you edit the weights, print or export CSV. A saved browser batch remains unchanged until you choose Save locally.
+
+For your own run, copy `stock.json` and replace the weights. Pass one plain-text file per plate. Confirm they all use one compatible material and color before using this option. Multiple positive tools, missing weights or conflicting estimates stop the run. The output includes the original `reported` grams and generic labels in file order. Keep your measurements private.
 
 ## Try the repository offline
 
@@ -112,3 +124,7 @@ console.log(result.refill.packs, result.savingsCents, result.refillCeilingCents)
 ```
 
 For a reproducible error report, open an issue with synthetic measurements, expected output and actual output. Issues are public. Please leave out personal or customer data.
+
+### Supporting the guides
+
+The planner and offline examples are free. [Guide sponsorship terms](https://spoolroute.pages.dev/sponsor) cover a labeled note on the website. Placement has no effect on the solver, rankings or results.
